@@ -1,0 +1,135 @@
+name: CI/CD
+
+on:
+  push:
+  pull_request:
+
+# Un échec bloque les étapes suivantes : chaque job dépend du précédent.
+# Déploiement ne part que sur un push vers main.
+permissions:
+  contents: read
+  actions: write
+  pages: write
+  id-token: write
+
+jobs:
+  build:
+    name: Build
+    runs-on: ubuntu-latest
+    steps:
+      - name: Récupérer le code
+        uses: actions/checkout@v7
+
+      - name: Installer Python
+        uses: actions/setup-python@v7
+        with:
+          python-version: "3.11"
+
+      - name: Vérifier la syntaxe
+        run: python -m py_compile reservation.py tests/test_reservation.py
+
+  tests:
+    name: Tests
+    needs: build
+    runs-on: ubuntu-latest
+    steps:
+      - name: Récupérer le code
+        uses: actions/checkout@v7
+
+      - name: Installer Python
+        uses: actions/setup-python@v7
+        with:
+          python-version: "3.11"
+
+      - name: Installer les dépendances
+        run: pip install -r requirements.txt
+
+      - name: Exécuter pytest
+        shell: bash
+        run: |
+          set -o pipefail
+          mkdir -p rapports
+          python -m pytest -q --tb=short --junitxml=rapports/pytest.xml | tee rapports/pytest.txt
+
+      - name: Conserver le rapport de tests
+        if: always()
+        uses: actions/upload-artifact@v7
+        with:
+          name: resultats-tests
+          path: rapports/
+          retention-days: 14
+
+  analyse:
+    name: Analyse
+    needs: tests
+    runs-on: ubuntu-latest
+    steps:
+      - name: Récupérer le code
+        uses: actions/checkout@v7
+
+      - name: Installer Python
+        uses: actions/setup-python@v7
+        with:
+          python-version: "3.11"
+
+      - name: Chercher un secret en dur
+        run: python scripts/analyse.py
+
+  docker:
+    name: Docker
+    needs: analyse
+    runs-on: ubuntu-latest
+    steps:
+      - name: Récupérer le code
+        uses: actions/checkout@v7
+
+      - name: Construire l'image
+        run: docker build -t reservation-salle:${{ github.sha }} .
+
+  deploiement:
+    name: Déploiement
+    needs: docker
+    if: github.event_name == 'push' && github.ref == 'refs/heads/main'
+    runs-on: ubuntu-latest
+    concurrency:
+      group: pages
+      cancel-in-progress: false
+    environment:
+      name: github-pages
+      url: ${{ steps.deployment.outputs.page_url }}
+    steps:
+      - name: Récupérer le code
+        uses: actions/checkout@v7
+
+      - name: Installer Python
+        uses: actions/setup-python@v7
+        with:
+          python-version: "3.11"
+
+      - name: Récupérer les résultats de tests
+        uses: actions/download-artifact@v8
+        with:
+          name: resultats-tests
+          path: rapports
+
+      - name: Générer la page
+        env:
+          GIT_SHA: ${{ github.sha }}
+          GIT_REF: ${{ github.ref_name }}
+          RUN_ID: ${{ github.run_id }}
+          RUN_NUMBER: ${{ github.run_number }}
+          REPO: ${{ github.repository }}
+          SERVER_URL: ${{ github.server_url }}
+        run: python scripts/generer_page.py
+
+      - name: Configurer GitHub Pages
+        uses: actions/configure-pages@v6
+
+      - name: Envoyer l'artefact Pages
+        uses: actions/upload-pages-artifact@v5
+        with:
+          path: site
+
+      - name: Déployer sur GitHub Pages
+        id: deployment
+        uses: actions/deploy-pages@v5
