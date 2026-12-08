@@ -10,7 +10,8 @@ def peut_reserver(nombre_personnes: int) -> bool:
         raise TypeError("Le nombre de personnes doit être un entier.")
     if nombre_personnes < 1:
         raise ValueError("Le nombre de personnes doit être au moins 1.")
-    return nombre_personnes <= CAPACITE_MAX
+    # BUG volontaire : on accepte n'importe quel effectif.
+    return True
 
 
 def reserver(salle: str, nombre_personnes: int) -> dict:
