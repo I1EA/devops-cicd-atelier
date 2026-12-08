@@ -3,6 +3,9 @@
 CAPACITE_MAX = 8
 VERSION = "1.0.1"
 
+# Exemple volontairement incorrect pour la démo DevSecOps.
+password = "1234"
+
 
 def peut_reserver(nombre_personnes: int) -> bool:
     """Une salle ne peut accueillir que CAPACITE_MAX personnes."""
