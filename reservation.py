@@ -1,7 +1,7 @@
 """Petite application de réservation de salle (exemple de cours)."""
 
 CAPACITE_MAX = 8
-VERSION = "1.0.0"
+VERSION = "1.0.1"
 
 
 def peut_reserver(nombre_personnes: int) -> bool:
@@ -10,8 +10,7 @@ def peut_reserver(nombre_personnes: int) -> bool:
         raise TypeError("Le nombre de personnes doit être un entier.")
     if nombre_personnes < 1:
         raise ValueError("Le nombre de personnes doit être au moins 1.")
-    # BUG volontaire : on accepte n'importe quel effectif.
-    return True
+    return nombre_personnes <= CAPACITE_MAX
 
 
 def reserver(salle: str, nombre_personnes: int) -> dict:
