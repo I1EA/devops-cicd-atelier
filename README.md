@@ -6,6 +6,8 @@ Application de réservation de salle pour l'exposé **DevOps : intégration et l
 
 **Site publié :** [https://i1ea.github.io/devops-cicd-atelier/](https://i1ea.github.io/devops-cicd-atelier/)
 
+La source Pages du dépôt doit être **GitHub Actions** (Settings → Pages → Build and deployment). Le jeton du workflow ne peut pas activer ce réglage. Tant qu'il manque, l'étape Déploiement s'arrête (« Get Pages site failed ») et l'adresse ci-dessus ne répond pas encore.
+
 ## Application
 
 | Fichier | Rôle |
