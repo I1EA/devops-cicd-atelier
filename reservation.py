@@ -1,7 +1,7 @@
 """Petite application de réservation de salle (exemple de cours)."""
 
 CAPACITE_MAX = 8
-VERSION = "1.0.0"
+VERSION = "1.0.1"
 
 
 def peut_reserver(nombre_personnes: int) -> bool:
